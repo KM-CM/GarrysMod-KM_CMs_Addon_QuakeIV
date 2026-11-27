@@ -1,3 +1,5 @@
+// TODO: Muzzleflashes!
+
 AddCSLuaFile()
 DEFINE_BASECLASS "StroggMarine"
 
@@ -44,7 +46,6 @@ function ENT:PlantedFireWeapon( MyTable )
 	local pPhysics = pProjectile:GetPhysicsObject()
 	if IsValid( pPhysics ) then pPhysics:SetVelocity( v * pProjectile.ROCKET_flSpeed ) end
 
-	// TODO: Muzzleflash
 	local flMuzzleFlashTime = math.Clamp( MyTable.Primary_flDelay * math.Rand( .5, 1 ), 0, .2 )
 	net.Start "EphemeralLight"
 		local tColor = MyTable.tBulletLightColor

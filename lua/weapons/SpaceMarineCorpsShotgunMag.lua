@@ -65,7 +65,9 @@ function SWEP:Deploy()
 	local pViewModel = pOwner.GetViewModel
 	if pViewModel then
 		pViewModel = pViewModel( pOwner )
-		if IsValid( pViewModel ) then pViewModel:SetBodygroup( 2, 1 ) end
+		timer.Simple( engine.TickInterval(), function()
+			if IsValid( pViewModel ) then pViewModel:SetBodygroup( 2, 1 ) end
+		end )
 	end
 
 	if IsValid( pOwner ) && pOwner:IsPlayer() then self:CallOnClient "PumpSoundInternal" end

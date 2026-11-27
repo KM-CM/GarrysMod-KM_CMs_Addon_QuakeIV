@@ -156,7 +156,7 @@ function ENT:MoveAlongPath( pPath, flSpeed, _, tFilter )
 		self:PromoteSequence( "run_all", flVelocity / self:GetSequenceGroundSpeed( self:LookupSequence "run_all" ) )
 	end
 
-	self:GroundMovement( pPath, flSpeed, tFilter )
+	self:GroundMovement( pPath, tFilter )
 end
 
 function ENT:OnKilled( pDamage )
