@@ -54,19 +54,6 @@ function ENT:PlantedFireWeapon( MyTable )
 		Damage = 30,
 		Force = 1
 	}
-
-	// TODO: Muzzleflash
-	local flMuzzleFlashTime = math.Clamp( MyTable.Primary_flDelay * math.Rand( .5, 1 ), 0, .2 )
-	net.Start "EphemeralLight"
-		local tColor = MyTable.tBulletLightColor
-		net.WriteFloat( 1024 / 255 * .2 * ViolentAssRandomInternal() ) // Brightness
-		net.WriteFloat( 512 * ViolentAssRandomInternal() ) // Size
-		local f = flMuzzleFlashTime * ViolentAssRandomInternal()
-		net.WriteFloat( f ) // Existence length
-		net.WriteFloat( f ) // Fade time
-		net.WriteVector( vShoot ) // Position
-		net.WriteUInt( 255, 8 ) net.WriteUInt( 48, 8 ) net.WriteUInt( 0, 8 ) // R, G, B
-	net.Broadcast()
 end
 
 function ENT:Initialize()

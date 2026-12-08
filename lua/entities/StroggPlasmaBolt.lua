@@ -79,7 +79,7 @@ ENT.__PROJECTILE_IMPACT__ = true
 ENT.IMPACT_flDamage = 55
 
 ENT.__PROJECTILE_ROCKET__ = true
-ENT.ROCKET_flSpeed = 2000
+ENT.ROCKET_flSpeed = 3600
 
 local CEntity_GetPhysicsObject = CEntity.GetPhysicsObject
 local CEntity_GetForward = CEntity.GetForward

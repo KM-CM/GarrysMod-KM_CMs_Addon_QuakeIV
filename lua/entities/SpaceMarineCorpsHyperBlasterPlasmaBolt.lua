@@ -77,7 +77,7 @@ ENT.__PROJECTILE_IMPACT__ = true
 ENT.IMPACT_flDamage = 55
 
 ENT.__PROJECTILE_ROCKET__ = true
-ENT.ROCKET_flSpeed = 2000
+ENT.ROCKET_flSpeed = 3600
 
 local CEntity_GetPhysicsObject = CEntity.GetPhysicsObject
 local CEntity_GetForward = CEntity.GetForward
@@ -86,8 +86,11 @@ local CurTime = CurTime
 
 function ENT:Think()
 	local pPhys = CEntity_GetPhysicsObject( self )
+
 	if !IsValid( pPhys ) then return end
+
 	pPhys:SetVelocity( CEntity_GetForward( self ) * CEntity_GetTable( self ).ROCKET_flSpeed )
+
 	CEntity_NextThink( self, CurTime() )
 	return true
 end

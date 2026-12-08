@@ -1,6 +1,6 @@
 // TODO: Reload animation camera movement
 
-DEFINE_BASECLASS "BaseBulletWeapon"
+DEFINE_BASECLASS "BaseBulletWeapon_DEPRECATED"
 
 SWEP.Category = "Shotguns"
 SWEP.PrintName = "#SpaceMarineCorpsShotgunMag"
@@ -26,6 +26,7 @@ SWEP.sAimSound = "BaseWeapon_Aim_Rifle"
 SWEP.sHoldType = "AR2"
 SWEP.sHoldTypeShoot = "Shotgun"
 SWEP.m_bAimShootDoesntBlockNormalShoot = true
+SWEP.WPN_SHOOT = WPN_SHOTGUN
 
 sound.Add {
 	name = "SpaceMarineCorpsShotgunReload",

@@ -1,6 +1,6 @@
 // TODO: Bounce version, muzzleflash
 
-DEFINE_BASECLASS "BaseProjectileWeapon"
+DEFINE_BASECLASS "BaseProjectileWeapon_DEPRECATED"
 
 SWEP.Category = "#Category.AssaultRifles"
 SWEP.PrintName = "#SpaceMarineCorpsHyperBlaster"

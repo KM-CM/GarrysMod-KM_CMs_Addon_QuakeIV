@@ -22,12 +22,12 @@ ENT.m_sYawPoseParameter = "body_yaw"
 
 ENT.flJumpHeight = 64
 
+ENT.m_sDefaultCombatSchedule = "PlantToShoot"
+
 function ENT:OnCreateRagdoll( pRagdoll )
 	pRagdoll:EmitSound "StroggMarineDeath"
 	BaseClass.OnCreateRagdoll( self, pRagdoll )
 end
-
-ENT.bPlantToShootLike = true
 
 function ENT:IsInPlantDelta( vTarget, MyTable )
 	local aPose = ( vTarget - MyTable.GetShootPos( self ) ):Angle()
