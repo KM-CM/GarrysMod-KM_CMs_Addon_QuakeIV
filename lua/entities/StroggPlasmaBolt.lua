@@ -1,4 +1,5 @@
 // TODO: Impact effects
+// TODO: Fix the shape! They have a cone like transparent trail in game
 
 AddCSLuaFile()
 DEFINE_BASECLASS "BaseProjectile"
@@ -23,38 +24,35 @@ sound.Add {
 	sound = "npc/sniper/sniper1.wav"
 }
 
-local cOuterColor = Color( 255, 64, 64 )
-local cInnerColor = Color( 255, 255, 255 )
-
 if CLIENT then
-	function ENT:Draw() end
+	local cOuterColor = Color( 255, 128, 0 )
+	local cInnerColor = Color( 255, 128, 255 )
 
-	local pEntity = ENT
+	local mMaterial = CreateMaterial( "q4_energy1_fixed", "UnlitGeneric", {
+		[ "$vertexcolor" ] = 1,
+		[ "$vertexalpha" ] = 1,
+		[ "$additive" ] = 1,
+		[ "$basetexture" ] = "sprites/quake4/energy1"
+	} )
 
-	timer.Simple( .1, function()
-		local mMaterial = CreateMaterial( "q4_energy1_fixed", "UnlitGeneric", {
-			["$vertexcolor"] = 1,
-			["$vertexalpha"] = 1,
-			["$additive"] = 1
-		} )
-	
-		local mOriginal = Material "sprites/quake4/energy1"
-		local pTexture = mOriginal:GetTexture "$basetexture"
-		if pTexture then mMaterial:SetTexture( "$basetexture", pTexture ) end
-	
-		local render_SetMaterial = render.SetMaterial
-		local render_DrawSprite = render.DrawSprite
-	
-		function pEntity:Draw()
-			render_SetMaterial( mMaterial )
+	local render_SetMaterial = render.SetMaterial
+	local render_DrawSprite = render.DrawSprite
 
-			// Ye, I know this formula is hard to follow, not sure why I wrote it this way, too lazy to rewrite
-			for i = 0, 1, .1 do
-				render_DrawSprite( self:GetPos() - self:GetForward() * ( 1 - i ) * 16, 24 * i, 24 * i, cOuterColor )
-				for j = 1, 4 do render_DrawSprite( self:GetPos() - self:GetForward() * ( 1 - i ) * 16, 12 * i, 12 * i, cInnerColor ) end
-			end
+	function ENT:Draw()
+		render_SetMaterial( mMaterial )
+
+		cOuterColor.a = 255
+		// Yes, I know this formula is hard to follow, not sure why I wrote it this way, too lazy to rewrite
+		for i = 0, 1, .07 do
+			render_DrawSprite( self:GetPos() - self:GetForward() * ( 1 - i ) * 10, 16 * i, 16 * i, cOuterColor )
+			for j = 1, 3 do render_DrawSprite( self:GetPos() - self:GetForward() * ( 1 - i ) * 10, 8 * i, 8 * i, cInnerColor ) end
 		end
-	end )
+
+		for i = 0, 1, .07 do
+			cOuterColor.a = i * 255
+			render_DrawSprite( self:GetPos() - self:GetForward() * ( 1 - i ) * 14, 26 * ( 1 - i ) ^ .5, 26 * ( 1 - i ) ^ .5, cOuterColor )
+		end
+	end
 
 	return
 end
@@ -125,7 +123,7 @@ function ENT:Detonate( MyTable, pEntity )
 		local pDamage = DamageInfo()
 		pDamage:SetAttacker( pOwner )
 		pDamage:SetDamage( self.IMPACT_flDamage )
-		pDamage:SetDamageType( DMG_ENERGYBEAM )
+		pDamage:SetDamageType( DMG_PLASMA )
 		pDamage:SetDamagePosition( self:GetPos() )
 		pEntity:TakeDamageInfo( pDamage )
 	end

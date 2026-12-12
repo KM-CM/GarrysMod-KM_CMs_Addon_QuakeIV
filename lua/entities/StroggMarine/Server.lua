@@ -1,4 +1,5 @@
 // TODO: Flinching
+// TODO: Rework all of the subclasses to use FireWeapon
 
 DEFINE_BASECLASS "BaseActor"
 
@@ -35,6 +36,18 @@ function ENT:IsInPlantDelta( vTarget, MyTable )
 	return math.abs( math.AngleDifference( aBody[ 1 ], aPose[ 1 ] ) ) <= 90 && math.abs( math.AngleDifference( aBody[ 2 ], aPose[ 2 ] ) ) <= 90
 end
 
+ENT.flNextShot = 0
+
+function ENT:RapidFireCode( MyTable )
+	if MyTable.m_pFiringIsAllowed.StroggMarine then
+		if CurTime() <= MyTable.flNextShot then return end
+
+		MyTable.flNextShot = CurTime() + MyTable.Primary_flDelay
+
+		MyTable.PlantedFireWeapon( self, MyTable )
+	end
+end
+
 function ENT:PlantThread( pSchedule, MyTable )
 	local sPlant, sShoot, sUnplant
 
@@ -67,17 +80,19 @@ function ENT:PlantThread( pSchedule, MyTable )
 			continue
 		end
 
-		// Maybe add firing ahead? In Quake IV, they don't, but it'd be quite lore accurate.
+		// Maybe add firing ahead? In Quake IV, they don't, but it'd be somewhat(?) lore accurate.
 		// Also, not sure if we actually want to check if the target is in our weapon cone.
 		// I think lore accurate Strogg Marines would fire all over the place.
 		local pEntity = pSchedule.pTarget
 		if IsValid( pEntity ) then
 			MyTable.vaAimTargetPose = pEntity:GetPos() + pEntity:OBBCenter()
-			MyTable.PlantedFireWeapon( self, MyTable )
 		else
 			MyTable.vaAimTargetPose = pSchedule.vTarget
-			MyTable.PlantedFireWeapon( self, MyTable )
 		end
+
+		MyTable.m_pFiringIsAllowed.StroggMarine = true
+
+		MyTable.vaAimTargetBody = pSchedule.vTarget
 
 		if MyTable.vaAimTargetPose then
 			local aPose = ( MyTable.vaAimTargetPose - MyTable.GetShootPos( self ) ):Angle()
@@ -104,28 +119,9 @@ function ENT:PlantThread( pSchedule, MyTable )
 	end )
 end
 
-sound.Add {
-	name = "StroggMarineTaunt",
-	channel = CHAN_AUTO,
-	level = 130,
-	sound = {
-		"Strogg/Marine/Vo/Duhenkhaii.wav",
-		"Strogg/Marine/Vo/Kieueh.wav",
-		"Strogg/Marine/Vo/Kritaah.wav",
-		"Strogg/Marine/Vo/Kunaah.wav",
-		"Strogg/Marine/Vo/Kuneh.wav",
-		"Strogg/Marine/Vo/Pishdaa.wav",
-		"Strogg/Marine/Vo/Ukuuchu.wav",
-		"Strogg/Marine/Vo/Umarazdit.wav",
-		"Strogg/Marine/Vo/Yekiczuah.wav",
-		"Strogg/Marine/Vo/Yekuuchu.wav",
-		"Strogg/Marine/Vo/Yetmaov.wav"
-	}
-}
-
 function ENT:Initialize()
-	self:SetHealth( 200 )
-	self:SetMaxHealth( 200 )
+	self:SetHealth( 150 )
+	self:SetMaxHealth( 150 )
 	self:SetCollisionBounds( self.vHullMins, self.vHullMaxs )
 	if self:PhysicsInitShadow( false, false ) then self:GetPhysicsObject():SetMass( 140 ) end
 	self:SetBloodColor( BLOOD_COLOR_RED )
@@ -165,67 +161,11 @@ function ENT:OnKilled( pDamage )
 end
 
 ENT.Dodge = {
-	DiveRoll = {
-		HasDodgePart = function() return true end,
-
-		MinimumSpeed = function() return .5 end,
-		MaximumSpeed = function() return 1.5 end,
-
-		Duration = function( self ) return self:SequenceDuration( self:LookupSequence "dive_roll" ) end,
-
-		Point = function( self, flCycle )
-			local _, v = self:GetSequenceMovement( self:LookupSequence "dive_roll", 0, flCycle )
-			v:Mul( self:GetModelScale() )
-			v:Rotate( self:GetAngles() )
-			v:Add( self:GetPos() )
-			return v
-		end,
-
-		Perform = function( self, MyTable, flMultiplier )
-			MyTable.AnimationSystemHalt( self, MyTable )
-			MyTable.PlaySequenceAndMove( self, "dive_roll", flMultiplier, nil, function()
-				local pEnemy = MyTable.Enemy
-				if IsValid( pEnemy ) then MyTable.vaAimTargetPose = pEnemy:GetPos() + pEnemy:OBBCenter() end
-
-				MyTable.Look( self, MyTable )
-				MyTable.HandleTurning( self, MyTable )
-			end )
-		end
-	},
-
-	JumpBack = {
-		HasDodgePart = function() return true end,
-
-		MinimumSpeed = function() return .5 end,
-		MaximumSpeed = function() return 1.5 end,
-
-		Duration = function( self ) return self:SequenceDuration( self:LookupSequence "step_back" ) end,
-
-		Point = function( self, flCycle )
-			local _, v = self:GetSequenceMovement( self:LookupSequence "step_back", 0, flCycle )
-			v:Mul( self:GetModelScale() )
-			v:Rotate( self:GetAngles() )
-			v:Add( self:GetPos() )
-			return v
-		end,
-
-		Perform = function( self, MyTable, flMultiplier )
-			MyTable.AnimationSystemHalt( self, MyTable )
-			MyTable.PlaySequenceAndMove( self, "step_back", flMultiplier, nil, function()
-				local pEnemy = MyTable.Enemy
-				if IsValid( pEnemy ) then MyTable.vaAimTargetPose = pEnemy:GetPos() + pEnemy:OBBCenter() end
-
-				MyTable.Look( self, MyTable )
-				MyTable.HandleTurning( self, MyTable )
-			end )
-		end
-	},
-
 	DodgeLeft = {
 		HasDodgePart = function() return true end,
 
-		MinimumSpeed = function() return .5 end,
-		MaximumSpeed = function() return 1.5 end,
+		MinimumSpeed = function() return .9 end,
+		MaximumSpeed = function() return 1.1 end,
 
 		Duration = function( self ) return self:SequenceDuration( self:LookupSequence "dodge_left2" ) end,
 
@@ -252,8 +192,8 @@ ENT.Dodge = {
 	DodgeRight = {
 		HasDodgePart = function() return true end,
 
-		MinimumSpeed = function() return .5 end,
-		MaximumSpeed = function() return 1.5 end,
+		MinimumSpeed = function() return .9 end,
+		MaximumSpeed = function() return 1.1 end,
 
 		Duration = function( self ) return self:SequenceDuration( self:LookupSequence "dodge_right2" ) end,
 
@@ -277,11 +217,95 @@ ENT.Dodge = {
 		end
 	},
 
-	StepLeft = {
+	StepBack = {
 		HasDodgePart = function() return true end,
 
-		MinimumSpeed = function() return .5 end,
-		MaximumSpeed = function() return 1.5 end,
+		MinimumSpeed = function() return .9 end,
+		MaximumSpeed = function() return 1.1 end,
+
+		Duration = function( self ) return self:SequenceDuration( self:LookupSequence "step_back" ) end,
+
+		Point = function( self, flCycle )
+			local _, v = self:GetSequenceMovement( self:LookupSequence "step_back", 0, flCycle )
+			v:Mul( self:GetModelScale() )
+			v:Rotate( self:GetAngles() )
+			v:Add( self:GetPos() )
+			return v
+		end,
+
+		Perform = function( self, MyTable, flMultiplier )
+			MyTable.AnimationSystemHalt( self, MyTable )
+			MyTable.PlaySequenceAndMove( self, "step_back", flMultiplier, nil, function()
+				local pEnemy = MyTable.Enemy
+				if IsValid( pEnemy ) then MyTable.vaAimTargetPose = pEnemy:GetPos() + pEnemy:OBBCenter() end
+
+				MyTable.Look( self, MyTable )
+				MyTable.HandleTurning( self, MyTable )
+			end )
+		end
+	},
+
+	SidestepLeft = {
+		HasDodgePart = function() return true end,
+
+		MinimumSpeed = function() return .9 end,
+		MaximumSpeed = function() return 1.1 end,
+
+		Duration = function( self ) return self:SequenceDuration( self:LookupSequence "sidestep_left" ) end,
+
+		Point = function( self, flCycle )
+			local _, v = self:GetSequenceMovement( self:LookupSequence "sidestep_left", 0, flCycle )
+			v:Mul( self:GetModelScale() )
+			v:Rotate( self:GetAngles() )
+			v:Add( self:GetPos() )
+			return v
+		end,
+
+		Perform = function( self, MyTable, flMultiplier )
+			MyTable.AnimationSystemHalt( self, MyTable )
+			MyTable.PlaySequenceAndMove( self, "sidestep_left", flMultiplier, nil, function()
+				local pEnemy = MyTable.Enemy
+				if IsValid( pEnemy ) then MyTable.vaAimTargetPose = pEnemy:GetPos() + pEnemy:OBBCenter() end
+
+				MyTable.Look( self, MyTable )
+				MyTable.HandleTurning( self, MyTable )
+			end )
+		end
+	},
+
+	SidestepRight = {
+		HasDodgePart = function() return true end,
+
+		MinimumSpeed = function() return .9 end,
+		MaximumSpeed = function() return 1.1 end,
+
+		Duration = function( self ) return self:SequenceDuration( self:LookupSequence "sidestep_right" ) end,
+
+		Point = function( self, flCycle )
+			local _, v = self:GetSequenceMovement( self:LookupSequence "sidestep_right", 0, flCycle )
+			v:Mul( self:GetModelScale() )
+			v:Rotate( self:GetAngles() )
+			v:Add( self:GetPos() )
+			return v
+		end,
+
+		Perform = function( self, MyTable, flMultiplier )
+			MyTable.AnimationSystemHalt( self, MyTable )
+			MyTable.PlaySequenceAndMove( self, "sidestep_right", flMultiplier, nil, function()
+				local pEnemy = MyTable.Enemy
+				if IsValid( pEnemy ) then MyTable.vaAimTargetPose = pEnemy:GetPos() + pEnemy:OBBCenter() end
+
+				MyTable.Look( self, MyTable )
+				MyTable.HandleTurning( self, MyTable )
+			end )
+		end
+	},
+
+	AttackPointLeft = {
+		HasDodgePart = function() return true end,
+
+		MinimumSpeed = function() return .9 end,
+		MaximumSpeed = function() return 1.1 end,
 
 		Duration = function( self ) return self:SequenceDuration( self:LookupSequence "attackpoint_left" ) end,
 
@@ -305,11 +329,11 @@ ENT.Dodge = {
 		end
 	},
 
-	StepRight = {
+	AttackPointRight = {
 		HasDodgePart = function() return true end,
 
-		MinimumSpeed = function() return .5 end,
-		MaximumSpeed = function() return 1.5 end,
+		MinimumSpeed = function() return .9 end,
+		MaximumSpeed = function() return 1.1 end,
 
 		Duration = function( self ) return self:SequenceDuration( self:LookupSequence "attackpoint_right" ) end,
 
@@ -331,5 +355,77 @@ ENT.Dodge = {
 				MyTable.HandleTurning( self, MyTable )
 			end )
 		end
+	},
+
+	DiveRoll = {
+		HasDodgePart = function() return true end,
+
+		MinimumSpeed = function() return .9 end,
+		MaximumSpeed = function() return 1.1 end,
+
+		Duration = function( self ) return self:SequenceDuration( self:LookupSequence "dive_roll" ) end,
+
+		Point = function( self, flCycle )
+			local _, v = self:GetSequenceMovement( self:LookupSequence "dive_roll", 0, flCycle )
+			v:Mul( self:GetModelScale() )
+			v:Rotate( self:GetAngles() )
+			v:Add( self:GetPos() )
+			return v
+		end,
+
+		Perform = function( self, MyTable, flMultiplier )
+			MyTable.AnimationSystemHalt( self, MyTable )
+			MyTable.PlaySequenceAndMove( self, "dive_roll", flMultiplier, nil, function()
+				local pEnemy = MyTable.Enemy
+				if IsValid( pEnemy ) then MyTable.vaAimTargetPose = pEnemy:GetPos() + pEnemy:OBBCenter() end
+
+				MyTable.Look( self, MyTable )
+				MyTable.HandleTurning( self, MyTable )
+			end )
+		end
+	}
+}
+
+ENT.SequenceEvents = {
+	dodge_left2 = {
+		[ .15 ] = function( self ) self:EmitSound "StroggMarineStep" end,
+		[ .5 ] = function( self ) self:EmitSound "StroggMarineStep" end
+	},
+
+	dodge_right2 = {
+		[ .2 ] = function( self ) self:EmitSound "StroggMarineStep" end,
+		[ .5 ] = function( self ) self:EmitSound "StroggMarineStep" end
+	},
+
+	step_back = {
+		[ .2 ] = function( self ) self:EmitSound "StroggMarineStep" end,
+		[ .35 ] = function( self ) self:EmitSound "StroggMarineStep" end,
+		[ .5 ] = function( self ) self:EmitSound "StroggMarineStep" end
+	},
+
+	sidestep_left = {
+		[ .2 ] = function( self ) self:EmitSound "StroggMarineStep" end,
+		[ .6 ] = function( self ) self:EmitSound "StroggMarineStep" end
+	},
+
+	sidestep_right = {
+		[ .2 ] = function( self ) self:EmitSound "StroggMarineStep" end,
+		[ .6 ] = function( self ) self:EmitSound "StroggMarineStep" end
+	},
+
+	attackpoint_left = {
+		[ .1 ] = function( self ) self:EmitSound "StroggMarineStep" end,
+		[ .25 ] = function( self ) self:EmitSound "StroggMarineStep" end
+	},
+
+	attackpoint_right = {
+		[ .4 ] = function( self ) self:EmitSound "StroggMarineStep" end,
+		[ .68 ] = function( self ) self:EmitSound "StroggMarineStep" end
+	},
+
+	dive_roll = {
+		[ .16 ] = function( self ) self:EmitSound "StroggMarineStep" end,
+		[ .41 ] = function( self ) self:EmitSound "StroggMarineStep" end,
+		[ .7 ] = function( self ) self:EmitSound "StroggMarineStep" end,
 	}
 }

@@ -20,13 +20,15 @@ sound.Add {
 	}
 }
 
+function ENT:GetShootPos() return self:GetBonePosition( self:LookupBone "muzzle" ) end
+
+if CLIENT then return end
+
 ENT.bPlantToShoot = true
 
 ENT.Primary_flDelay = .16
 ENT.Primary_flSpreadX = .05
 ENT.Primary_flSpreadY = .05
-
-function ENT:GetShootPos() return self:GetBonePosition( self:LookupBone "muzzle" ) end
 
 function ENT:PlantedFireWeapon( MyTable )
 	self:EmitSound "StroggMarineBlasterFire"
@@ -61,6 +63,8 @@ end
 
 function ENT:Initialize()
 	self:SetModel "models/meercat/quake4/strogg/stroggs/strogg_bl_blstr.mdl"
+	self.m_iSkin = math.random( 2 ) == 1 && 0 || 2
+	self:SetSkin( self.m_iSkin )
 	BaseClass.Initialize( self )
 end
 

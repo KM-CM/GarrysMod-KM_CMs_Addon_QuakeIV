@@ -23,10 +23,10 @@ sound.Add {
 	sound = "npc/sniper/sniper1.wav"
 }
 
-local cOuterColor = Color( 255, 32, 0 )
-local cInnerColor = Color( 255, 255, 255 )
-
 if CLIENT then
+	local cOuterColor = Color( 255, 32, 0 )
+	local cInnerColor = Color( 255, 255, 255 )
+
 	function ENT:Draw() end
 
 	local pEntity = ENT
@@ -126,7 +126,7 @@ function ENT:Detonate( MyTable, pEntity )
 		local pDamage = DamageInfo()
 		pDamage:SetAttacker( pOwner )
 		pDamage:SetDamage( self.IMPACT_flDamage )
-		pDamage:SetDamageType( DMG_ENERGYBEAM )
+		pDamage:SetDamageType( DMG_PLASMA )
 		pDamage:SetDamagePosition( self:GetPos() )
 		pEntity:TakeDamageInfo( pDamage )
 	end
