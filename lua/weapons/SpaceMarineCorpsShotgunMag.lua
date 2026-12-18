@@ -28,6 +28,8 @@ SWEP.sHoldTypeShoot = "Shotgun"
 SWEP.m_bAimShootDoesntBlockNormalShoot = true
 SWEP.WPN_SHOOT = WPN_SHOTGUN
 
+SWEP.flViewModelFoV = 45
+
 sound.Add {
 	name = "SpaceMarineCorpsShotgunReload",
 	channel = CHAN_ITEM,

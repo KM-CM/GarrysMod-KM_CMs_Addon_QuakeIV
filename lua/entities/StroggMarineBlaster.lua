@@ -26,7 +26,7 @@ if CLIENT then return end
 
 ENT.bPlantToShoot = true
 
-ENT.Primary_flDelay = .16
+ENT.Primary_flDelay = .13
 ENT.Primary_flSpreadX = .05
 ENT.Primary_flSpreadY = .05
 

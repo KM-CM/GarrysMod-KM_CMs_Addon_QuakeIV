@@ -23,40 +23,31 @@ sound.Add {
 	sound = "npc/sniper/sniper1.wav"
 }
 
+local CEntity = FindMetaTable "Entity"
+local CEntity_GetPos = CEntity.GetPos
+
 if CLIENT then
-	local cOuterColor = Color( 255, 32, 0 )
-	local cInnerColor = Color( 255, 255, 255 )
+	local mMaterial = CreateMaterial( "SpaceMarineCorpsHyperBlasterPlasmaBoltMain", "UnlitGeneric", {
+		[ "$vertexcolor" ] = 1,
+		[ "$vertexalpha" ] = 1,
+		[ "$additive" ] = 1,
+		[ "$basetexture" ] = "sprites/quake4/energy1"
+	} )
 
-	function ENT:Draw() end
+	local render_SetMaterial = render.SetMaterial
+	local render_DrawSprite = render.DrawSprite
 
-	local pEntity = ENT
+	local color_white = color_white
 
-	timer.Simple( .1, function()
-		local mMaterial = CreateMaterial( "q4_energy1_fixed", "UnlitGeneric", {
-			["$vertexcolor"] = 1,
-			["$vertexalpha"] = 1,
-			["$additive"] = 1
-		} )
-	
-		local mOriginal = Material "sprites/quake4/energy1"
-		local pTexture = mOriginal:GetTexture "$basetexture"
-		if pTexture then mMaterial:SetTexture( "$basetexture", pTexture ) end
-	
-		local render_SetMaterial = render.SetMaterial
-		local render_DrawSprite = render.DrawSprite
-	
-		function pEntity:Draw()
-			render_SetMaterial( mMaterial )
-			render_DrawSprite( self:GetPos(), 32, 32, color_white )
-		end
-	end )
+	function ENT:Draw()
+		render_SetMaterial( mMaterial )
+		render_DrawSprite( CEntity_GetPos( self ), 32, 32, color_white )
+	end
 
 	return
 end
 
 local SOLID_VPHYSICS = SOLID_VPHYSICS
-
-local CEntity = FindMetaTable "Entity"
 local CEntity_GetTable = CEntity.GetTable
 local CEntity_SetModel = CEntity.SetModel
 local CEntity_PhysicsInit = CEntity.PhysicsInit
@@ -77,7 +68,7 @@ ENT.__PROJECTILE_IMPACT__ = true
 ENT.IMPACT_flDamage = 55
 
 ENT.__PROJECTILE_ROCKET__ = true
-ENT.ROCKET_flSpeed = 3600
+ENT.ROCKET_flSpeed = 4000
 
 local CEntity_GetPhysicsObject = CEntity.GetPhysicsObject
 local CEntity_GetForward = CEntity.GetForward
@@ -100,7 +91,6 @@ local CEntity_GetOwner = CEntity.GetOwner
 local IsValid = IsValid
 local ParticleEffect = ParticleEffect
 
-local CEntity_GetPos = CEntity.GetPos
 local CEntity_OBBCenter = CEntity.OBBCenter
 local CEntity_EmitSound = CEntity.EmitSound
 local CEntity_GetAngles = CEntity.GetAngles

@@ -24,11 +24,17 @@ sound.Add {
 	sound = "npc/sniper/sniper1.wav"
 }
 
-if CLIENT then
-	local cOuterColor = Color( 255, 128, 0 )
-	local cInnerColor = Color( 255, 128, 255 )
+local CEntity = FindMetaTable "Entity"
+local CEntity_GetPos = CEntity.GetPos
+local CEntity_GetForward = CEntity.GetForward
 
-	local mMaterial = CreateMaterial( "q4_energy1_fixed", "UnlitGeneric", {
+if CLIENT then
+	local cOuterColor = Color( 255, 96, 0 )
+	local cInnerColor = Color( 255, 96, 255 )
+	local cTrailInnerColor = Color( 255, 64, 64 )
+	local cTrailOuterColor = Color( 255, 200, 200 )
+
+	local mMaterial = CreateMaterial( "StroggPlasmaBoltMain", "UnlitGeneric", {
 		[ "$vertexcolor" ] = 1,
 		[ "$vertexalpha" ] = 1,
 		[ "$additive" ] = 1,
@@ -38,19 +44,40 @@ if CLIENT then
 	local render_SetMaterial = render.SetMaterial
 	local render_DrawSprite = render.DrawSprite
 
+	local CVector = FindMetaTable "Vector"
+	local CVector_Set = CVector.Set
+	local CVector_Negate = CVector.Negate
+	local CVector_Mul = CVector.Mul
+	local CVector_Add = CVector.Add
+
+	local vTemp1, vTemp2 = Vector(), Vector()
+
 	function ENT:Draw()
 		render_SetMaterial( mMaterial )
 
-		cOuterColor.a = 255
-		// Yes, I know this formula is hard to follow, not sure why I wrote it this way, too lazy to rewrite
-		for i = 0, 1, .07 do
-			render_DrawSprite( self:GetPos() - self:GetForward() * ( 1 - i ) * 10, 16 * i, 16 * i, cOuterColor )
-			for j = 1, 3 do render_DrawSprite( self:GetPos() - self:GetForward() * ( 1 - i ) * 10, 8 * i, 8 * i, cInnerColor ) end
-		end
+		local vMe = CEntity_GetPos( self )
+		local dBack = CEntity_GetForward( self )
+		CVector_Negate( dBack )
 
 		for i = 0, 1, .07 do
-			cOuterColor.a = i * 255
-			render_DrawSprite( self:GetPos() - self:GetForward() * ( 1 - i ) * 14, 26 * ( 1 - i ) ^ .5, 26 * ( 1 - i ) ^ .5, cOuterColor )
+			CVector_Set( vTemp1, vMe )
+			CVector_Set( vTemp2, dBack )
+			CVector_Mul( vTemp2, ( 1 - i ) * 10 )
+			CVector_Add( vTemp1, vTemp2 )
+
+			render_DrawSprite( vTemp1, 12 * i ^ .5, 12 * i ^ .5, cOuterColor )
+			for _ = 1, 2 do render_DrawSprite( vTemp1, 6 * i ^ .5, 6 * i ^ .5, cInnerColor ) end
+
+			CVector_Set( vTemp1, vMe )
+			CVector_Set( vTemp2, dBack )
+			CVector_Mul( vTemp2, i * 10 )
+			CVector_Add( vTemp1, vTemp2 )
+
+			cTrailInnerColor.a = i ^ 3 * 24
+			render_DrawSprite( vTemp1, 32 * i ^ ( 1 / 3 ), 32 * i ^ ( 1 / 3 ), cTrailInnerColor )
+
+			cTrailOuterColor.a = i ^ 3 * 96
+			render_DrawSprite( vTemp1, 16 * i ^ ( 1 / 3 ), 16 * i ^ ( 1 / 3 ), cTrailOuterColor )
 		end
 	end
 
@@ -59,7 +86,6 @@ end
 
 local SOLID_VPHYSICS = SOLID_VPHYSICS
 
-local CEntity = FindMetaTable "Entity"
 local CEntity_GetTable = CEntity.GetTable
 local CEntity_SetModel = CEntity.SetModel
 local CEntity_PhysicsInit = CEntity.PhysicsInit
@@ -77,10 +103,9 @@ ENT.__PROJECTILE_IMPACT__ = true
 ENT.IMPACT_flDamage = 55
 
 ENT.__PROJECTILE_ROCKET__ = true
-ENT.ROCKET_flSpeed = 3600
+ENT.ROCKET_flSpeed = 4000
 
 local CEntity_GetPhysicsObject = CEntity.GetPhysicsObject
-local CEntity_GetForward = CEntity.GetForward
 local CEntity_NextThink = CEntity.NextThink
 local CurTime = CurTime
 
@@ -97,7 +122,6 @@ local CEntity_GetOwner = CEntity.GetOwner
 local IsValid = IsValid
 local ParticleEffect = ParticleEffect
 
-local CEntity_GetPos = CEntity.GetPos
 local CEntity_OBBCenter = CEntity.OBBCenter
 local CEntity_EmitSound = CEntity.EmitSound
 local CEntity_GetAngles = CEntity.GetAngles

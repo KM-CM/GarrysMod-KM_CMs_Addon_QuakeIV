@@ -29,7 +29,9 @@ SWEP.flRecoil = .45
 SWEP.Primary_flSpreadX = .013
 SWEP.Primary_flSpreadY = .013
 
-SWEP.flViewModelFoV = 65
+SWEP.flViewModelFoV = 60
+
+SWEP.flAimShoot = 2
 
 SWEP.flHipSwayStabilizer = .2
 

@@ -65,7 +65,7 @@ function ENT:PlantThread( pSchedule, MyTable )
 	if !pSchedule.bAimOnly && bNow && math.random( 2 ) == 1 then MyTable.PrioritySentence( self, { sSound = "StroggMarineTaunt" }, MyTable ) end
 
 	MyTable.AnimationSystemHalt( self, MyTable )
-	MyTable.PlaySequenceAndWait( self, sPlant, math.Rand( .5, 1.5 ), true, function()
+	MyTable.PlaySequenceAndWait( self, sPlant, math.Rand( .8, 1.2 ), true, function()
 		MyTable.AnimationSystemHalt( self, MyTable )
 	end )
 
@@ -120,10 +120,11 @@ function ENT:PlantThread( pSchedule, MyTable )
 end
 
 function ENT:Initialize()
-	self:SetHealth( 150 )
-	self:SetMaxHealth( 150 )
+	self:SetHealth( 128 )
+	self:SetMaxHealth( 128 )
 	self:SetCollisionBounds( self.vHullMins, self.vHullMaxs )
-	if self:PhysicsInitShadow( false, false ) then self:GetPhysicsObject():SetMass( 140 ) end
+	// TODO: Vary masses depending on Strogg type? Slightly more for blaster.
+	if self:PhysicsInitShadow( false, false ) then self:GetPhysicsObject():SetMass( 108 ) end
 	self:SetBloodColor( BLOOD_COLOR_RED )
 	BaseClass.Initialize( self )
 end
