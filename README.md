@@ -5,4 +5,5 @@ Requirements.<br>
 [Quake IV Strogg SNPCs](https://steamcommunity.com/sharedfiles/filedetails/?id=3408595517)<br>
 [Quake IV SWEPs](https://steamcommunity.com/sharedfiles/filedetails/?id=1341861055)
 
-Special thanks to [AchillesVessel](https://www.youtube.com/@Achillesthevessel) for ripping the sounds and uploading them to YouTube. Downloaded 'em from there.
+IMPORTANT CREDITS!<br>
+I took [this mod](https://steamcommunity.com/sharedfiles/filedetails/?id=2017620855) by Stefano and changed `vmt`s to make it work in GMod. I'm calling this important credits because I do not, under any circumstances, want to steal models. Especially not without a good reason (e.g. broken addon) and especially not directly uploading them. But I had to, because otherwise, the installation process of this addon would need a whole ass YouTube video and SteamCMD.
