@@ -1,0 +1,17 @@
+VertexLitGeneric {
+	"$basetexture" "models\quake4\vehicles\MarineHoverTank\MarineHoverTank_damaged"
+	"$bumpmap" "models\quake4\vehicles\MarineHoverTank\MarineHoverTank_normal"
+
+	"$phong" "1"
+	"$phongboost" "3.5"
+	"$phongexponent" "20"
+	"$phongfresnelranges" "[ 2 1.2 8 ]"
+
+	"$detail" "models\quake4\vehicles\MarineHoverTank\MarineHoverTank_damaged_s"
+	"$detailscale" "1"
+	"$detailblendfactor" "1.15"
+	"$detailblendmode" "1"
+
+	"$cloakPassEnabled" "1"
+	"$nocull" "1"
+}

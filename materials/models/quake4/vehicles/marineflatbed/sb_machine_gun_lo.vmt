@@ -1,0 +1,27 @@
+VertexLitGeneric
+{
+	"$basetexture" "models\quake4\vehicles\MarineFlatbed\sb_machine_gun_lo"
+	"$bumpmap" "models\quake4\vehicles\MarineFlatbed\sb_machine_gun_lo_normal"
+
+
+
+
+	"$phong" "1"
+	"$phongboost" "3.5"
+	"$phongexponent" "10"
+	"$phongfresnelranges" "[2 1.2 8]"
+	"$phongalbedotint" "1"
+	"$normalmapalphaenvmapmask" "1"
+
+	"$detail" "models\quake4\vehicles\MarineFlatbed\sb_machine_gun_lo_s"    
+	"$detailscale" "1"        
+	"$detailblendfactor" "0.15"     
+	"$detailblendmode" "1"
+
+
+	"$phongexponenttexture" "models\quake4\vehicles\exponent"
+
+
+	"$cloakPassEnabled" 		"1"				
+	"$nocull" "1"
+}
