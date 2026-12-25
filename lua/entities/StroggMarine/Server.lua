@@ -123,7 +123,7 @@ function ENT:Initialize()
 	self:SetHealth( 128 )
 	self:SetMaxHealth( 128 )
 	self:SetCollisionBounds( self.vHullMins, self.vHullMaxs )
-	// TODO: Vary masses depending on Strogg type? Slightly more for blaster.
+	// TODO: Vary masses depending on Strogg type?
 	if self:PhysicsInitShadow( false, false ) then self:GetPhysicsObject():SetMass( 108 ) end
 	self:SetBloodColor( BLOOD_COLOR_RED )
 	BaseClass.Initialize( self )
@@ -165,8 +165,8 @@ ENT.Dodge = {
 	DodgeLeft = {
 		HasDodgePart = function() return true end,
 
-		MinimumSpeed = function() return .9 end,
-		MaximumSpeed = function() return 1.1 end,
+		MinimumSpeed = function() return .8 end,
+		MaximumSpeed = function() return 1.4 end,
 
 		Duration = function( self ) return self:SequenceDuration( self:LookupSequence "dodge_left2" ) end,
 
@@ -193,8 +193,8 @@ ENT.Dodge = {
 	DodgeRight = {
 		HasDodgePart = function() return true end,
 
-		MinimumSpeed = function() return .9 end,
-		MaximumSpeed = function() return 1.1 end,
+		MinimumSpeed = function() return .8 end,
+		MaximumSpeed = function() return 1.4 end,
 
 		Duration = function( self ) return self:SequenceDuration( self:LookupSequence "dodge_right2" ) end,
 
@@ -221,8 +221,8 @@ ENT.Dodge = {
 	StepBack = {
 		HasDodgePart = function() return true end,
 
-		MinimumSpeed = function() return .9 end,
-		MaximumSpeed = function() return 1.1 end,
+		MinimumSpeed = function() return .8 end,
+		MaximumSpeed = function() return 1.4 end,
 
 		Duration = function( self ) return self:SequenceDuration( self:LookupSequence "step_back" ) end,
 
@@ -249,8 +249,8 @@ ENT.Dodge = {
 	SidestepLeft = {
 		HasDodgePart = function() return true end,
 
-		MinimumSpeed = function() return .9 end,
-		MaximumSpeed = function() return 1.1 end,
+		MinimumSpeed = function() return .8 end,
+		MaximumSpeed = function() return 1.4 end,
 
 		Duration = function( self ) return self:SequenceDuration( self:LookupSequence "sidestep_left" ) end,
 
@@ -277,8 +277,8 @@ ENT.Dodge = {
 	SidestepRight = {
 		HasDodgePart = function() return true end,
 
-		MinimumSpeed = function() return .9 end,
-		MaximumSpeed = function() return 1.1 end,
+		MinimumSpeed = function() return .8 end,
+		MaximumSpeed = function() return 1.4 end,
 
 		Duration = function( self ) return self:SequenceDuration( self:LookupSequence "sidestep_right" ) end,
 
@@ -305,8 +305,8 @@ ENT.Dodge = {
 	AttackPointLeft = {
 		HasDodgePart = function() return true end,
 
-		MinimumSpeed = function() return .9 end,
-		MaximumSpeed = function() return 1.1 end,
+		MinimumSpeed = function() return .8 end,
+		MaximumSpeed = function() return 1.4 end,
 
 		Duration = function( self ) return self:SequenceDuration( self:LookupSequence "attackpoint_left" ) end,
 
@@ -333,8 +333,8 @@ ENT.Dodge = {
 	AttackPointRight = {
 		HasDodgePart = function() return true end,
 
-		MinimumSpeed = function() return .9 end,
-		MaximumSpeed = function() return 1.1 end,
+		MinimumSpeed = function() return .8 end,
+		MaximumSpeed = function() return 1.4 end,
 
 		Duration = function( self ) return self:SequenceDuration( self:LookupSequence "attackpoint_right" ) end,
 
@@ -361,8 +361,8 @@ ENT.Dodge = {
 	DiveRoll = {
 		HasDodgePart = function() return true end,
 
-		MinimumSpeed = function() return .9 end,
-		MaximumSpeed = function() return 1.1 end,
+		MinimumSpeed = function() return .8 end,
+		MaximumSpeed = function() return 1.4 end,
 
 		Duration = function( self ) return self:SequenceDuration( self:LookupSequence "dive_roll" ) end,
 

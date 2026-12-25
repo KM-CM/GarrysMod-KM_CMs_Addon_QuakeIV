@@ -45,7 +45,7 @@ function ENT:PlantedFireWeapon( MyTable )
 	pEffectData:SetStart( vShoot )
 	pEffectData:SetNormal( dShoot )
 	pEffectData:SetAngles( dShoot:Angle() )
-	pEffectData:SetMagnitude( 1 / ( MyTable.Primary_flDelay * math.Rand( .75, 1.25 ) ) )
+	pEffectData:SetMagnitude( 1 / MyTable.Primary_flDelay )
 
 	util.Effect( "MuzzleFlashGeneric", pEffectData )
 
