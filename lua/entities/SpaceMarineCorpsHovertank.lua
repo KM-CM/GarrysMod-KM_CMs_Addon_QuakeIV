@@ -204,6 +204,7 @@ if CLIENT then
 		[ "$ignorez" ] = 1
 	} )
 
+	// TODOTODO: Add a "we are leaving this vehicle" hook and reset this when it triggers
 	local l_flZoom = 0
 
 	local function DrawAim( self, pPlayer, bHandleScope )
