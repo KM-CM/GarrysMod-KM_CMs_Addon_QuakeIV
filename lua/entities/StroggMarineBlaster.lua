@@ -39,7 +39,6 @@ sound.Add {
 	sound = "Strogg/Marine/ReadyBlaster.wav"
 }
 
-// HACK: No proper muzzleflash yet
 function ENT:OverrideTracerOrigin() return self:GetShootPos() end
 function ENT:GetMuzzleFlashPosition() return self:GetShootPos() + self:GetForward() * 24 end
 function ENT:GetMuzzleFlashAngles() return self:GetAngles() end
