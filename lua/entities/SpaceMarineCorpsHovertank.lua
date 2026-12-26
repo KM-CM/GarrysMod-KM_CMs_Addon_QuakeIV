@@ -595,8 +595,8 @@ local HOVER_HEIGHT = 24
 local HOVER_SPRING = 80
 local HOVER_DAMPING = 6
 
-local vBoxMins = Vector( -105.097206, -105.097206, -.089951 )
-local vBoxMaxs = Vector( 104.995407, 104.995407, 0 )
+local vBoxMins = Vector( -80, -80, -.089951 )
+local vBoxMaxs = Vector( 80, 80, 0 )
 
 ENT.flTurnSpeed = 90
 ENT.flTurnAcceleration = 180

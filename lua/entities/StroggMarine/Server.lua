@@ -36,17 +36,14 @@ function ENT:IsInPlantDelta( vTarget, MyTable )
 	return math.abs( math.AngleDifference( aBody[ 1 ], aPose[ 1 ] ) ) <= 90 && math.abs( math.AngleDifference( aBody[ 2 ], aPose[ 2 ] ) ) <= 90
 end
 
-ENT.flNextShot = 0
+function ENT:RapidFireCode( MyTable ) if MyTable.m_pFiringIsAllowed.StroggMarine then FireWeapon( self, "Weapon", MyTable.pActiveWeaponTemplates.Weapon ) end end
 
-function ENT:RapidFireCode( MyTable )
-	if MyTable.m_pFiringIsAllowed.StroggMarine then
-		if CurTime() <= MyTable.flNextShot then return end
-
-		MyTable.flNextShot = CurTime() + MyTable.Primary_flDelay
-
-		MyTable.PlantedFireWeapon( self, MyTable )
-	end
-end
+ENT.pActiveBodyTemplates = {
+	Weapon = {
+		SetAimTarget = function( self, vaAimTarget ) self.vaAimTargetPose = vaAimTarget end,
+		GetAimTarget = function( self ) return self.vaAimTargetPose end
+	}
+}
 
 function ENT:PlantThread( pSchedule, MyTable )
 	local sPlant, sShoot, sUnplant
@@ -63,6 +60,10 @@ function ENT:PlantThread( pSchedule, MyTable )
 	local bNow = math.random( 2 ) == 1
 
 	if !pSchedule.bAimOnly && bNow && math.random( 2 ) == 1 then MyTable.PrioritySentence( self, { sSound = "StroggMarineTaunt" }, MyTable ) end
+
+	local pWeapon = MyTable.pActiveWeaponTemplates.Weapon
+
+	if !pWeapon.IsActive( self ) then pWeapon.Deploy( self ) end
 
 	MyTable.AnimationSystemHalt( self, MyTable )
 	MyTable.PlaySequenceAndWait( self, sPlant, math.Rand( .8, 1.2 ), true, function()
@@ -107,11 +108,14 @@ function ENT:PlantThread( pSchedule, MyTable )
 		end
 
 		MyTable.PlaySequenceAndWait( self, sShoot,
-			( self:SequenceDuration( self:LookupSequence( sShoot ) ) / MyTable.Primary_flDelay ), true, function()
+			( self:SequenceDuration( self:LookupSequence( sShoot ) ) / pWeapon.Delay() ), true, function()
 			MyTable.AnimationSystemHalt( self, MyTable )
 		end )
 		coroutine.yield()
 	end
+
+	local pWeapon = MyTable.pActiveWeaponTemplates.Weapon
+	if pWeapon.IsActive( self ) then pWeapon.Holster( self ) end
 
 	MyTable.AnimationSystemHalt( self, MyTable )
 	MyTable.PlaySequenceAndWait( self, sUnplant, math.Rand( .5, 1.5 ), nil, function()
@@ -135,22 +139,32 @@ ENT.flTopSpeed = 242
 
 function ENT:MoveAlongPath( pPath, flSpeed, _, tFilter )
 	local pLocomotion = self.loco
-
-	pLocomotion:SetDesiredSpeed( flSpeed )
-
-	local flAccelDecel = self.flTopSpeed * ACCELERATION_NORMAL
-	pLocomotion:SetAcceleration( flAccelDecel )
-	pLocomotion:SetDeceleration( flAccelDecel )
-
+	
 	pLocomotion:SetJumpHeight( self.flJumpHeight )
 
-	local flVelocity = GetVelocity( self ):Length()
+	// TODO: Aiming our beloved
+	if true then
+		if !self:IsOnGround() then
+		elseif flSpeed <= ( self.flWalkSpeed * 1.1 ) then
+			self:DoRootMotion( "walk_all", flSpeed, nil, nil, nil, MOVEMANIP_FULL )
+		else
+			self:DoRootMotion( "run_all", flSpeed, nil, nil, nil, MOVEMANIP_FULL )
+		end
 
-	if flVelocity <= 12 || !self:IsOnGround() then
-	elseif flVelocity <= ( self.flWalkSpeed * 1.1 ) then
-		self:PromoteSequence( "walk_all", flVelocity / self:GetSequenceGroundSpeed( self:LookupSequence "walk_all" ) )
+		self:GroundMovement( pPath, tFilter )
+
+		return
+	end
+
+	if !self:IsOnGround() then
+	elseif flSpeed <= ( self.flWalkSpeed * 1.1 ) then
+		self:DoRootMotion( "back_walk", flSpeed, nil, nil, nil, MOVEMANIP_FULL )
+		self:DoRootMotion( "left_run", flSpeed, nil, nil, nil, MOVEMANIP_FORWARD )
+		self:DoRootMotion( "right_run", flSpeed, nil, nil, nil, MOVEMANIP_FORWARD )
 	else
-		self:PromoteSequence( "run_all", flVelocity / self:GetSequenceGroundSpeed( self:LookupSequence "run_all" ) )
+		self:DoRootMotion( "back_run", flSpeed, nil, nil, nil, MOVEMANIP_FULL )
+		self:DoRootMotion( "left_run", flSpeed, nil, nil, nil, MOVEMANIP_FORWARD )
+		self:DoRootMotion( "right_run", flSpeed, nil, nil, nil, MOVEMANIP_FORWARD )
 	end
 
 	self:GroundMovement( pPath, tFilter )
@@ -166,7 +180,7 @@ ENT.Dodge = {
 		HasDodgePart = function() return true end,
 
 		MinimumSpeed = function() return .8 end,
-		MaximumSpeed = function() return 1.4 end,
+		MaximumSpeed = function() return 1.2 end,
 
 		Duration = function( self ) return self:SequenceDuration( self:LookupSequence "dodge_left2" ) end,
 
@@ -194,7 +208,7 @@ ENT.Dodge = {
 		HasDodgePart = function() return true end,
 
 		MinimumSpeed = function() return .8 end,
-		MaximumSpeed = function() return 1.4 end,
+		MaximumSpeed = function() return 1.2 end,
 
 		Duration = function( self ) return self:SequenceDuration( self:LookupSequence "dodge_right2" ) end,
 
@@ -222,7 +236,7 @@ ENT.Dodge = {
 		HasDodgePart = function() return true end,
 
 		MinimumSpeed = function() return .8 end,
-		MaximumSpeed = function() return 1.4 end,
+		MaximumSpeed = function() return 1.2 end,
 
 		Duration = function( self ) return self:SequenceDuration( self:LookupSequence "step_back" ) end,
 
@@ -250,7 +264,7 @@ ENT.Dodge = {
 		HasDodgePart = function() return true end,
 
 		MinimumSpeed = function() return .8 end,
-		MaximumSpeed = function() return 1.4 end,
+		MaximumSpeed = function() return 1.2 end,
 
 		Duration = function( self ) return self:SequenceDuration( self:LookupSequence "sidestep_left" ) end,
 
@@ -278,7 +292,7 @@ ENT.Dodge = {
 		HasDodgePart = function() return true end,
 
 		MinimumSpeed = function() return .8 end,
-		MaximumSpeed = function() return 1.4 end,
+		MaximumSpeed = function() return 1.2 end,
 
 		Duration = function( self ) return self:SequenceDuration( self:LookupSequence "sidestep_right" ) end,
 
@@ -306,7 +320,7 @@ ENT.Dodge = {
 		HasDodgePart = function() return true end,
 
 		MinimumSpeed = function() return .8 end,
-		MaximumSpeed = function() return 1.4 end,
+		MaximumSpeed = function() return 1.2 end,
 
 		Duration = function( self ) return self:SequenceDuration( self:LookupSequence "attackpoint_left" ) end,
 
@@ -334,7 +348,7 @@ ENT.Dodge = {
 		HasDodgePart = function() return true end,
 
 		MinimumSpeed = function() return .8 end,
-		MaximumSpeed = function() return 1.4 end,
+		MaximumSpeed = function() return 1.2 end,
 
 		Duration = function( self ) return self:SequenceDuration( self:LookupSequence "attackpoint_right" ) end,
 
@@ -362,7 +376,7 @@ ENT.Dodge = {
 		HasDodgePart = function() return true end,
 
 		MinimumSpeed = function() return .8 end,
-		MaximumSpeed = function() return 1.4 end,
+		MaximumSpeed = function() return 1.2 end,
 
 		Duration = function( self ) return self:SequenceDuration( self:LookupSequence "dive_roll" ) end,
 

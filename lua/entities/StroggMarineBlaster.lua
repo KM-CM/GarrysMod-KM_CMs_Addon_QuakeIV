@@ -15,10 +15,34 @@ sound.Add {
 	level = 150,
 	pitch = { 90, 110 },
 	sound = {
-		"^Strogg/Marine/BlasterFire1.wav",
-		"^Strogg/Marine/BlasterFire2.wav"
+		"Strogg/Marine/BlasterShot1.wav",
+		"Strogg/Marine/BlasterShot2.wav"
 	}
 }
+
+sound.Add {
+	name = "StroggMarineBlasterFireAuto",
+	channel = CHAN_AUTO,
+	level = 150,
+	pitch = { 90, 110 },
+	sound = {
+		"Strogg/Marine/BlasterShot1.wav",
+		"Strogg/Marine/BlasterShot2.wav"
+	}
+}
+
+sound.Add {
+	name = "StroggMarineReadyBlaster",
+	channel = CHAN_STATIC,
+	level = 75,
+	pitch = { 95, 105 },
+	sound = "Strogg/Marine/ReadyBlaster.wav"
+}
+
+// HACK: No proper muzzleflash yet
+function ENT:OverrideTracerOrigin() return self:GetShootPos() end
+function ENT:GetMuzzleFlashPosition() return self:GetShootPos() + self:GetForward() * 24 end
+function ENT:GetMuzzleFlashAngles() return self:GetAngles() end
 
 function ENT:GetShootPos() return self:GetBonePosition( self:LookupBone "muzzle" ) end
 
@@ -26,45 +50,52 @@ if CLIENT then return end
 
 ENT.bPlantToShoot = true
 
-ENT.Primary_flDelay = .13
-ENT.Primary_flSpreadX = .05
-ENT.Primary_flSpreadY = .05
+local l_pLightColor = { 255, 154, 154, 1024 }
 
-function ENT:PlantedFireWeapon( MyTable )
-	self:EmitSound "StroggMarineBlasterFire"
+ENT.m_flReadyTime = 0
 
-	local pProjectile = MyTable.CreateProjectile( self, "StroggPlasmaBolt" )
-	pProjectile:SetPos( self:GetShootPos() )
-	local dDirection = MyTable.GetAimVector( self )
-	local flX = math.Rand( -.5, .5 ) + math.Rand( -.5, .5 )
-	local flY = math.Rand( -.5, .5 ) + math.Rand( -.5, .5 )
-	local aAim = dDirection:Angle()
-	local v = aAim:Forward() + flX * MyTable.Primary_flSpreadX * aAim:Right() + flY * MyTable.Primary_flSpreadY * aAim:Up()
-	pProjectile:SetAngles( v:Angle() )
+ENT.pActiveWeaponTemplates = {
+	Weapon = {
+		Attachment = function() return "Weapon" end,
 
-	pProjectile:Spawn()
-	pProjectile:Activate()
+		Deploy = function( self )
+			self:EmitSound "StroggMarineReadyBlaster"
+			self.m_flReadyTime = CurTime() + .35
+			self.m_bWeapon = true
+		end,
 
-	local pPhysics = pProjectile:GetPhysicsObject()
-	if IsValid( pPhysics ) then pPhysics:SetVelocity( v * pProjectile.ROCKET_flSpeed ) end
+		Holster = function( self )
+			self.m_flReadyTime = 0
+			self.m_bWeapon = nil
+		end,
 
-	local flMuzzleFlashTime = math.Clamp( MyTable.Primary_flDelay * math.Rand( .5, 1 ), 0, .2 )
-	net.Start "EphemeralLight"
-		local tColor = MyTable.tBulletLightColor
-		net.WriteFloat( 2048 / 255 * .2 * ViolentAssRandomInternal() ) // Brightness
-		net.WriteFloat( 512 * ViolentAssRandomInternal() ) // Size
-		local f = flMuzzleFlashTime * ViolentAssRandomInternal()
-		net.WriteFloat( f ) // Existence length
-		net.WriteFloat( f ) // Fade time
-		net.WriteVector( pProjectile:GetPos() ) // Position
-		net.WriteUInt( 255, 8 ) net.WriteUInt( 154, 8 ) net.WriteUInt( 154, 8 ) // R, G, B
-	net.Broadcast()
-end
+		IsActive = function( self ) return self.m_bWeapon end,
+
+		Condition = function( self ) return self.m_bWeapon && CurTime() > self.m_flReadyTime end,
+
+		BarrelVector = function( self ) return self:GetShootPos() end,
+
+		BarrelDirection = function( self ) return self:GetAimVector() end,
+
+		SpreadX = function() return .05 end,
+		SpreadY = function() return .05 end,
+
+		Automatic = function() return true end,
+
+		Delay = function() return 60 / 425 end,
+
+		Sound = function() return "StroggMarineBlasterFire" end,
+		Sound = function() return "StroggMarineBlasterFireAuto" end,
+
+		Projectile = function() return "StroggPlasmaBolt" end,
+
+		LightColor = function() return l_pLightColor end
+	}
+}
 
 function ENT:Initialize()
 	self:SetModel "models/meercat/quake4/strogg/stroggs/strogg_bl_blstr.mdl"
-	self.m_iSkin = math.random( 2 ) == 1 && 0 || 2
-	self:SetSkin( self.m_iSkin )
+	self:SetSkin( math.random( self:SkinCount() ) - 1 )
 	BaseClass.Initialize( self )
 end
 

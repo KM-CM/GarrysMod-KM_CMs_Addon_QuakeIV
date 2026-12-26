@@ -9,10 +9,26 @@ list.Set( "NPC", "StroggMarineMachineGun", {
 
 sound.Add {
 	name = "StroggMarineMachineGunFire",
-	channel = CHAN_STATIC,
+	channel = CHAN_WEAPON,
 	level = 150,
+	pitch = { 90, 110 },
+	sound = { "Strogg/Marine/MachineGunShot1.wav", "Strogg/Marine/MachineGunShot2.wav" }
+}
+
+sound.Add {
+	name = "StroggMarineMachineGunFireAuto",
+	channel = CHAN_AUTO,
+	level = 150,
+	pitch = { 90, 110 },
+	sound = { "Strogg/Marine/MachineGunShot1.wav", "Strogg/Marine/MachineGunShot2.wav" }
+}
+
+sound.Add {
+	name = "StroggMarineReadyMachineGun",
+	channel = CHAN_STATIC,
+	level = 75,
 	pitch = { 95, 105 },
-	sound = "^Strogg/Marine/MachineGunFire.wav"
+	sound = "Strogg/Marine/ReadyMachineGun.wav"
 }
 
 function ENT:OverrideTracerOrigin() return self:GetShootPos() end
@@ -25,48 +41,48 @@ if CLIENT then return end
 
 ENT.bPlantToShoot = true
 
-ENT.Primary_flDelay = 60 / 800
-ENT.Primary_flSpreadX = .05
-ENT.Primary_flSpreadY = .05
-ENT.Primary_flDamage = 30
+ENT.m_flReadyTime = 0
 
-function ENT:PlantedFireWeapon( MyTable )
-	self:EmitSound "StroggMarineMachineGunFire"
+ENT.pActiveWeaponTemplates = {
+	Weapon = {
+		Attachment = function() return "Weapon" end,
 
-	local vShoot = MyTable.GetShootPos( self )
-	local dShoot = MyTable.GetAimVector( self )
+		Deploy = function( self )
+			self:EmitSound "StroggMarineReadyMachineGun"
+			self.m_flReadyTime = CurTime() + .35
+			self.m_bWeapon = true
+		end,
 
-	local pEffectData = EffectData()
+		Holster = function( self )
+			self.m_flReadyTime = 0
+			self.m_bWeapon = nil
+		end,
 
-	pEffectData:SetEntity( self )
-	pEffectData:SetMaterialIndex( 0 )
+		IsActive = function( self ) return self.m_bWeapon end,
 
-	pEffectData:SetOrigin( vShoot )
-	pEffectData:SetStart( vShoot )
-	pEffectData:SetNormal( dShoot )
-	pEffectData:SetAngles( dShoot:Angle() )
-	pEffectData:SetMagnitude( 1 / MyTable.Primary_flDelay )
+		Condition = function( self ) return self.m_bWeapon && CurTime() > self.m_flReadyTime end,
 
-	util.Effect( "MuzzleFlashGeneric", pEffectData )
+		BarrelVector = function( self ) return self:GetShootPos() end,
 
-	self:FireBullets {
-		Attacker = self,
-		Src = vShoot,
-		Dir = dShoot,
-		Spread = Vector( MyTable.Primary_flSpreadX, MyTable.Primary_flSpreadY ),
-		Damage = MyTable.Primary_flDamage,
-		Force = 1
+		BarrelDirection = function( self ) return self:GetAimVector() end,
+
+		SpreadX = function() return .05 end,
+		SpreadY = function() return .05 end,
+
+		Automatic = function() return true end,
+
+		Delay = function() return 60 / 850 end,
+
+		Sound = function() return "StroggMarineMachineGunFire" end,
+		Sound = function() return "StroggMarineMachineGunFireAuto" end,
+
+		Damage = function() return 30 end
 	}
-end
-
-local SKINS = { 0, 1, 2, 4, 5, 6, 7, 8 }
-
-local NUM_SKINS = #SKINS
+}
 
 function ENT:Initialize()
 	self:SetModel "models/meercat/quake4/strogg/stroggs/strogg_machinegun.mdl"
-	self.m_iSkin = SKINS[ math.random( NUM_SKINS ) ]
-	self:SetSkin( self.m_iSkin )
+	self:SetSkin( math.random( self:SkinCount() ) - 1 )
 	BaseClass.Initialize( self )
 end
 
