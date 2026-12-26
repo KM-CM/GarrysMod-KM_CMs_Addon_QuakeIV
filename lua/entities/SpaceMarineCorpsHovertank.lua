@@ -190,40 +190,80 @@ if CLIENT then
 		return math.Round( pVehicle.SPEEDOMETER_flDisplayed )
 	end
 
-	local TAN_MACHINEGUN, TAN_CANNON = .002 * 15, .0017 * 15
+	local TAN_MACHINEGUN_REAL, TAN_CANNON_REAL = .002, .0017
+	local TAN_MACHINEGUN, TAN_CANNON = TAN_MACHINEGUN_REAL * 15, TAN_CANNON_REAL * 15
 
 	local TEXID_MACHINEGUN = surface.GetTextureID "quake4hud/crosshair_smg"
 	local TEXID_CANNON = surface.GetTextureID "quake4hud/crosshair_lightninggun"
 
-	local function DrawAim( self, pPlayer )
+	local mScope = CreateMaterial( "SpaceMarineCorpsHovertankScope", "UnlitGeneric", {
+		[ "$basetexture" ] = "models/weapons/quake4/machinegun/smgscope",
+		[ "$translucent" ] = 1,
+		[ "$vertexalpha" ] = 1,
+		[ "$vertexcolor" ] = 1,
+		[ "$ignorez" ] = 1
+	} )
+
+	local l_flZoom = 0
+
+	local function DrawAim( self, pPlayer, bHandleScope )
+		local function fFilter( pEntity )
+			if pEntity == self || pEntity == pPlayer || GetOwner( pEntity ) == self then return false end
+			return true
+		end
+
 		local vPos, aAngle = self:GetBonePosition( self:LookupBone( MACHINEGUN_BONE ) )
 		local vHit = util.TraceLine( {
 			start = vPos,
 			endpos = vPos + aAngle:Forward() * 999999,
-			filter = { self, pPlayer }
+			filter = fFilter
 		} ).HitPos
-		local pToScreen = vHit:ToScreen()
+		local pToScreenMachineGun = vHit:ToScreen()
 		surface.SetDrawColor( 255, 255, 255, 200 )
 		surface.SetTexture( TEXID_MACHINEGUN )
-		local flSize = Tangent2Pixel( TAN_MACHINEGUN, vPos, vHit ) * 1.25
-		surface.DrawTexturedRect( pToScreen.x - flSize, pToScreen.y - flSize, flSize * 2, flSize * 2 )
+		local flSize = Tangent2Pixel( Lerp( l_flZoom, TAN_MACHINEGUN, TAN_MACHINEGUN_REAL ), vPos, vHit ) * 1.25
+		surface.DrawTexturedRect( pToScreenMachineGun.x - flSize, pToScreenMachineGun.y - flSize, flSize * 2, flSize * 2 )
 
 		local vPos, aAngle = self:GetBonePosition( self:LookupBone( CANNON_BONE ) )
 		local vHit = util.TraceLine( {
 			start = vPos,
 			endpos = vPos - aAngle:Right() * 999999,
-			filter = { self, pPlayer }
+			filter = fFilter
 		} ).HitPos
-		local pToScreen = vHit:ToScreen()
+		local pToScreenCannon = vHit:ToScreen()
 		surface.SetDrawColor( 255, 255, 255, 200 )
 		surface.SetTexture( TEXID_CANNON )
-		local flSize = Tangent2Pixel( TAN_CANNON, vPos, vHit ) * 1.25
-		surface.DrawTexturedRect( pToScreen.x - flSize, pToScreen.y - flSize, flSize * 2, flSize * 2 )
+		local flSize = Tangent2Pixel( Lerp( l_flZoom, TAN_CANNON, TAN_CANNON_REAL ), vPos, vHit ) * 1.25
+		surface.DrawTexturedRect( pToScreenCannon.x - flSize, pToScreenCannon.y - flSize, flSize * 2, flSize * 2 )
+
+		if bHandleScope then
+			// TODO: Zoom in and out sounds
+
+			local flX, flY
+			if self:GetNW2Bool "bMainMachineGun" then
+				flX, flY = pToScreenMachineGun.x, pToScreenMachineGun.y
+			else
+				flX, flY = pToScreenCannon.x, pToScreenCannon.y
+			end
+
+			local iW, iH = ScrW(), ScrH()
+			flX = math.Clamp( flX, 1, iW - 1 )
+			flY = math.Clamp( flY, 1, iH - 1 )
+
+			surface.SetDrawColor( 255, 255, 255, l_flZoom ^ 2 * 255 )
+			surface.SetMaterial( mScope )
+			surface.DrawTexturedRectUV( 0, 0, flX, flY, 0, 0, .5, .5 )
+			surface.DrawTexturedRectUV( flX, 0, iW - flX, flY, .5, 0, 1, .5 )
+			surface.DrawTexturedRectUV( 0, flY, flX, iH - flY, 0, .5, .5, 1 )
+			surface.DrawTexturedRectUV( flX, flY, iW - flX, iH - flY, .5, .5, 1, 1 )
+		end
 	end
 
 	VEHICLE_HOOKS.spacemarinecorpshovertank = {
 		SeatBetween = {
 			CalcView = function( pVehicle, pView )
+				l_flZoom = 0
+
 				pView.origin = pVehicle:GetPos() + pVehicle:GetUp() * 64
 			end
 		},
@@ -231,7 +271,7 @@ if CLIENT then
 		// TODO: Dual mode view
 		Driver = {
 			HUDPaint = function( pVehicle, pPlayer )
-				DrawAim( pVehicle, pPlayer )
+				DrawAim( pVehicle, pPlayer, !pVehicle:GetNW2Bool "bDualMode" )
 
 				local iSpeedKMH = SpeedometerThink( pVehicle )
 				local flX, flY = ScrW() * .08, ScrH() * .86
@@ -240,8 +280,11 @@ if CLIENT then
 				draw.SimpleText( "KM/H", "SpaceMarineCorpsLabel", flX + 6, flY + 2, Color( 140, 210, 225, 190 ), TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER )
 			end,
 
-			CalcView = function( pVehicle, pView )
+			CalcView = function( pVehicle, pView, pPlayer )
 				if pVehicle:GetNW2Bool "bDualMode" then
+					l_flZoom = 0
+					l_flLastCalcView = SysTime()
+
 					local iBone = pVehicle:LookupBone "forward_armor"
 					local vPos, aAngles = pVehicle:GetBonePosition( iBone )
 
@@ -253,22 +296,30 @@ if CLIENT then
 					return
 				end
 
-				VEHICLE_HOOKS.spacemarinecorpshovertank.Gunner.CalcView( pVehicle, pView )
+				VEHICLE_HOOKS.spacemarinecorpshovertank.Gunner.CalcView( pVehicle, pView, pPlayer )
 			end
 		},
 
 		Gunner = {
 			HUDPaint = function( self, pPlayer )
-				DrawAim( self, pPlayer )
+				DrawAim( self, pPlayer, true )
 			end,
 
-			CalcView = function( pVehicle, pView )
+			CalcView = function( pVehicle, pView, pPlayer )
+				if pPlayer:KeyDown( IN_ZOOM ) then
+					l_flZoom = math.min( 1, l_flZoom + TimeScale() * ( SysTime() - l_flLastCalcView ) * ( 1 - l_flZoom ) * 8 )
+				else
+					l_flZoom = math.max( 0, l_flZoom - TimeScale() * ( SysTime() - l_flLastCalcView ) * l_flZoom * 8 )
+				end
+
+				l_flLastCalcView = SysTime()
+
 				local vPos, aAngles = pVehicle:GetBonePosition( pVehicle:LookupBone "barrel" )
 				pView.origin = vPos - aAngles:Forward() * 12 - aAngles:Right() * 2 + aAngles:Up() * 8
 				pView.angles = ( -aAngles:Right() ):Angle()
 				pView.angles[ 3 ] = pView.angles[ 3 ] + aAngles[ 1 ]
 				pView.znear = 5
-				pView.fov = 70
+				pView.fov = Lerp( l_flZoom, 70, 15 )
 				pView.flShakeMultiplier = .05
 			end
 		}
@@ -604,6 +655,7 @@ ENT.flTurnDeceleration = 240
 
 function ENT:Think()
 	self:SetNW2Bool( "bDualMode", self.bDualMode )
+	self:SetNW2Bool( "bMainMachineGun", self.bMainMachineGun )
 
 	if !self.bPowered then
 		self:SetNW2Bool "btrGround"

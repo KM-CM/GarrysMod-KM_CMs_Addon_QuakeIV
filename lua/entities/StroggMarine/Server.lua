@@ -124,8 +124,8 @@ function ENT:PlantThread( pSchedule, MyTable )
 end
 
 function ENT:Initialize()
-	self:SetHealth( 128 )
-	self:SetMaxHealth( 128 )
+	self:SetHealth( 160 )
+	self:SetMaxHealth( 160 )
 	self:SetCollisionBounds( self.vHullMins, self.vHullMaxs )
 	// TODO: Vary masses depending on Strogg type?
 	if self:PhysicsInitShadow( false, false ) then self:GetPhysicsObject():SetMass( 108 ) end
