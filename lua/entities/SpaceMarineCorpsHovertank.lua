@@ -190,8 +190,8 @@ if CLIENT then
 		return math.Round( pVehicle.SPEEDOMETER_flDisplayed )
 	end
 
-	local TAN_MACHINEGUN_REAL, TAN_CANNON_REAL = .002, .0017
-	local TAN_MACHINEGUN, TAN_CANNON = TAN_MACHINEGUN_REAL * 15, TAN_CANNON_REAL * 15
+	local TAN_MACHINEGUN_REAL, TAN_CANNON_REAL = .0024 * 2, .002 * 2
+	local TAN_MACHINEGUN, TAN_CANNON = TAN_MACHINEGUN_REAL * 5, TAN_CANNON_REAL * 5
 
 	local TEXID_MACHINEGUN = surface.GetTextureID "quake4hud/crosshair_smg"
 	local TEXID_CANNON = surface.GetTextureID "quake4hud/crosshair_lightninggun"
@@ -204,8 +204,20 @@ if CLIENT then
 		[ "$ignorez" ] = 1
 	} )
 
-	// TODOTODO: Add a "we are leaving this vehicle" hook and reset this when it triggers
-	local l_flZoom = 0
+	sound.Add {
+		name = "SpaceMarineCorpsHovertankZoomIn",
+		channel = CHAN_STATIC,
+		sound = "weapons/quake4/machinegun/zoom_in.ogg"
+	}
+
+	sound.Add {
+		name = "SpaceMarineCorpsHovertankZoomOut",
+		channel = CHAN_STATIC,
+		sound = "weapons/quake4/machinegun/zoom_out.ogg"
+	}
+
+	// TODO: Add a "we are leaving this vehicle" hook and reset this when it triggers
+	local l_flZoom, l_flLastZoom, l_flLastCalcView = 0, 0, 0
 
 	local function DrawAim( self, pPlayer, bHandleScope )
 		local function fFilter( pEntity )
@@ -238,7 +250,13 @@ if CLIENT then
 		surface.DrawTexturedRect( pToScreenCannon.x - flSize, pToScreenCannon.y - flSize, flSize * 2, flSize * 2 )
 
 		if bHandleScope then
-			// TODO: Zoom in and out sounds
+			if l_flZoom > .2 && l_flLastZoom < .2 then
+				self:EmitSound "SpaceMarineCorpsHovertankZoomIn"
+			elseif l_flZoom <= .8 && l_flLastZoom > .8 then
+				self:EmitSound "SpaceMarineCorpsHovertankZoomOut"
+			end
+
+			l_flLastZoom = l_flZoom
 
 			local flX, flY
 			if self:GetNW2Bool "bMainMachineGun" then
@@ -248,15 +266,13 @@ if CLIENT then
 			end
 
 			local iW, iH = ScrW(), ScrH()
-			flX = math.Clamp( flX, 1, iW - 1 )
-			flY = math.Clamp( flY, 1, iH - 1 )
+			local flMult = math.max( math.max( flX, iW - flX ) * 2 / iW, math.max( flY, iH - flY ) * 2 / iH )
+			local flDrawW = iW * flMult
+			local flDrawH = iH * flMult
 
 			surface.SetDrawColor( 255, 255, 255, l_flZoom ^ 2 * 255 )
 			surface.SetMaterial( mScope )
-			surface.DrawTexturedRectUV( 0, 0, flX, flY, 0, 0, .5, .5 )
-			surface.DrawTexturedRectUV( flX, 0, iW - flX, flY, .5, 0, 1, .5 )
-			surface.DrawTexturedRectUV( 0, flY, flX, iH - flY, 0, .5, .5, 1 )
-			surface.DrawTexturedRectUV( flX, flY, iW - flX, iH - flY, .5, .5, 1, 1 )
+			surface.DrawTexturedRect( flX - flDrawW * .5, flY - flDrawH * .5, flDrawW, flDrawH )
 		end
 	end
 
@@ -284,6 +300,7 @@ if CLIENT then
 			CalcView = function( pVehicle, pView, pPlayer )
 				if pVehicle:GetNW2Bool "bDualMode" then
 					l_flZoom = 0
+					l_flLastZoom = 0
 					l_flLastCalcView = SysTime()
 
 					local iBone = pVehicle:LookupBone "forward_armor"
@@ -308,9 +325,9 @@ if CLIENT then
 
 			CalcView = function( pVehicle, pView, pPlayer )
 				if pPlayer:KeyDown( IN_ZOOM ) then
-					l_flZoom = math.min( 1, l_flZoom + TimeScale() * ( SysTime() - l_flLastCalcView ) * ( 1 - l_flZoom ) * 8 )
+					l_flZoom = math.min( 1, l_flZoom + TimeScale() * ( SysTime() - l_flLastCalcView ) * ( 1 - l_flZoom ) * 10 )
 				else
-					l_flZoom = math.max( 0, l_flZoom - TimeScale() * ( SysTime() - l_flLastCalcView ) * l_flZoom * 8 )
+					l_flZoom = math.max( 0, l_flZoom - TimeScale() * ( SysTime() - l_flLastCalcView ) * l_flZoom * 10 )
 				end
 
 				l_flLastCalcView = SysTime()
