@@ -42,7 +42,11 @@ function ENT:IsInPewDelta( vTarget, MyTable )
 	return math.abs( math.AngleDifference( aBody[ 1 ], aPose[ 1 ] ) ) <= 45 && math.abs( math.AngleDifference( aBody[ 2 ], aPose[ 2 ] ) ) <= 45
 end
 
-function ENT:RapidFireCode( MyTable ) if MyTable.m_pFiringIsAllowed.StroggMarine then FireWeapon( self, "Weapon", MyTable.pActiveWeaponTemplates.Weapon ) end end
+function ENT:RapidFireCode( MyTable )
+	if MyTable.m_pFiringIsAllowed.StroggMarine then
+		FireWeapon( self, "Weapon", MyTable.pActiveWeaponTemplates.Weapon )
+	end
+end
 
 ENT.pActiveBodyTemplates = {
 	Weapon = {
@@ -163,16 +167,15 @@ function ENT:Initialize()
 end
 
 ENT.flWalkSpeed = 110
-ENT.flJogSpeed = 242
-ENT.flTopSpeed = 242
+ENT.flJogSpeed = 220 // Animation version is 196
+ENT.flTopSpeed = 260 // Animation version is 242
 
 function ENT:MoveAlongPath( pPath, flSpeed, _, tFilter )
 	local pLocomotion = self.loco
 	
 	pLocomotion:SetJumpHeight( self.flJumpHeight )
 
-	// TODO: Aiming our beloved
-	if true then
+	if self.WEAPON_STANCE == WEAPON_STANCE_PASSIVE then
 		if !self:IsOnGround() then
 		elseif flSpeed <= ( self.flWalkSpeed * 1.1 ) then
 			self:DoRootMotion( "walk_all", flSpeed, nil, nil, nil, MOVEMANIP_FULL )

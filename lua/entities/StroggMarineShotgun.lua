@@ -43,6 +43,8 @@ ENT.m_flReadyTime = 0
 
 ENT.pActiveWeaponTemplates = {
 	Weapon = {
+		SetFiringIsAllowed = function( self ) self.m_pFiringIsAllowed.StroggMarine = true end,
+
 		Attachment = function() return "Weapon" end,
 
 		Deploy = function( self )
@@ -55,6 +57,8 @@ ENT.pActiveWeaponTemplates = {
 			self.m_flReadyTime = 0
 			self.m_bWeapon = nil
 		end,
+
+		WillBeReadyBy = function( self ) return self.m_flReadyTime end,
 
 		IsActive = function( self ) return self.m_bWeapon end,
 
@@ -86,6 +90,7 @@ ENT.pActiveWeaponTemplates = {
 
 			timer.Simple( .65 / flMultiplier, function()
 				if IsValid( self ) then
+					// TODOTODO: Check if no allies are in the way!
 					MyTable.bNoPump = true
 					FireWeapon( self, "Weapon", MyTable.pActiveWeaponTemplates.Weapon )
 					MyTable.bNoPump = nil
@@ -114,6 +119,7 @@ ENT.pActiveWeaponTemplates = {
 
 			timer.Simple( .42 / flMultiplier, function()
 				if IsValid( self ) then
+					// TODOTODO: Check if no allies are in the way!
 					MyTable.bNoPump = true
 					FireWeapon( self, "Weapon", MyTable.pActiveWeaponTemplates.Weapon )
 					MyTable.bNoPump = nil

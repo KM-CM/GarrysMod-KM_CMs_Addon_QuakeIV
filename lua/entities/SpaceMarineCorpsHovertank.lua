@@ -1,5 +1,7 @@
 // TODO: Lights
 // TODO: Drive FX... duh
+// TODO: Recharging armor and health sound
+// TODO: More HUD, probably?
 
 AddCSLuaFile()
 DEFINE_BASECLASS "BaseVehicle"
@@ -591,6 +593,9 @@ ENT.flShield = ENT.flShieldLimit
 ENT.flShieldRechargeArrestor = 0
 ENT.flShieldRechargeSpeed = 256
 
+ENT.flRepairArrestor = 0
+ENT.flRepairSpeed = 512
+
 ENT.flArrestDuration = 5
 
 ENT.flTopSpeed = 2000
@@ -616,12 +621,14 @@ function ENT:OnTakeDamage( pDamage )
 			self.flShieldRechargeArrestor = math.max( self.flShieldRechargeArrestor, CurTime() + math.min( flShieldDamage ^ .25, self.flArrestDuration ) * .1 )
 		else
 			// Shield shatters on this hit
+			self.flRepairArrestor = CurTime() + self.flArrestDuration
 			self.flShieldRechargeArrestor = CurTime() + self.flArrestDuration
 			local flUnabsorbedRatio = 1 - ( self.flShield / flShieldDamage )
 			flHullRaw = flRaw * flUnabsorbedRatio
 			self.flShield = math.max( self.flShieldMin, self.flShield - flShieldDamage )
 		end
 	else
+		self.flRepairArrestor = CurTime() + self.flArrestDuration
 		self.flShieldRechargeArrestor = CurTime() + self.flArrestDuration
 		flHullRaw = flRaw
 	end
@@ -746,6 +753,11 @@ function ENT:Think()
 		self:SetSkin( 3 )
 	else
 		self:SetSkin( 1 )
+	end
+
+	if CurTime() > self.flRepairArrestor then
+		// TODO: Repair sound loop
+		self:SetHealth( math.Approach( self:Health(), self:GetMaxHealth(), self.flRepairSpeed * FrameTime() ) )
 	end
 
 	if CurTime() > self.flShieldRechargeArrestor then

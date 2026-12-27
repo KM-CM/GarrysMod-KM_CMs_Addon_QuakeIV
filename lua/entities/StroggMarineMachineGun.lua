@@ -47,6 +47,8 @@ ENT.m_flReadyTime = 0
 
 ENT.pActiveWeaponTemplates = {
 	Weapon = {
+		SetFiringIsAllowed = function( self ) self.m_pFiringIsAllowed.StroggMarine = true end,
+
 		Attachment = function() return "Weapon" end,
 
 		Deploy = function( self )
@@ -59,6 +61,8 @@ ENT.pActiveWeaponTemplates = {
 			self.m_flReadyTime = 0
 			self.m_bWeapon = nil
 		end,
+
+		WillBeReadyBy = function( self ) return self.m_flReadyTime end,
 
 		IsActive = function( self ) return self.m_bWeapon end,
 
