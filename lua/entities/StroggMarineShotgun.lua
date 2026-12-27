@@ -82,7 +82,7 @@ ENT.pActiveWeaponTemplates = {
 
 			MyTable.pActiveWeaponTemplates.Weapon.Deploy( self )
 
-			local flMultiplier = math.Rand( .8, 1.2 )
+			local flMultiplier = 1 - .2 * math.random() * math.random()
 
 			timer.Simple( .65 / flMultiplier, function()
 				if IsValid( self ) then
@@ -110,7 +110,7 @@ ENT.pActiveWeaponTemplates = {
 
 			MyTable.pActiveWeaponTemplates.Weapon.Deploy( self )
 
-			local flMultiplier = math.Rand( .8, 1.2 )
+			local flMultiplier = 1 - .2 * math.random() * math.random()
 
 			timer.Simple( .42 / flMultiplier, function()
 				if IsValid( self ) then
