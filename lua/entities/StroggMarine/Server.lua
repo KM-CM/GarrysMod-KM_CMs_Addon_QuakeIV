@@ -36,6 +36,12 @@ function ENT:IsInPlantDelta( vTarget, MyTable )
 	return math.abs( math.AngleDifference( aBody[ 1 ], aPose[ 1 ] ) ) <= 90 && math.abs( math.AngleDifference( aBody[ 2 ], aPose[ 2 ] ) ) <= 90
 end
 
+function ENT:IsInPewDelta( vTarget, MyTable )
+	local aPose = ( vTarget - MyTable.GetShootPos( self ) ):Angle()
+	local aBody = self:GetAngles()
+	return math.abs( math.AngleDifference( aBody[ 1 ], aPose[ 1 ] ) ) <= 45 && math.abs( math.AngleDifference( aBody[ 2 ], aPose[ 2 ] ) ) <= 45
+end
+
 function ENT:RapidFireCode( MyTable ) if MyTable.m_pFiringIsAllowed.StroggMarine then FireWeapon( self, "Weapon", MyTable.pActiveWeaponTemplates.Weapon ) end end
 
 ENT.pActiveBodyTemplates = {
@@ -60,13 +66,18 @@ function ENT:ResetGenericTauntTimer() self.m_flNextTaunt = CurTime() + math.rand
 function ENT:PlantThread( pSchedule, MyTable )
 	local sPlant, sShoot, sUnplant
 
-	local i = math.random( 3 )
-	if i == 1 then
-		sPlant, sShoot, sUnplant = "fire1_start", "fire1_loop", "fire1_end"
-	elseif i == 2 then
-		sPlant, sShoot, sUnplant = "fire3_start", "fire3_loop", "fire3_end"
-	elseif i == 3 then
-		sPlant, sShoot, sUnplant = "fire4_start", "fire4_loop", "fire4_end"
+	if MyTable.bMachineGun then
+		if math.random( 2 ) == 1 then
+			sPlant, sShoot, sUnplant = "fire1_start", "fire1_loop", "fire1_end"
+		else
+			sPlant, sShoot, sUnplant = "fire3_start", "fire3_loop", "fire3_end"
+		end
+	else
+		if math.random( 2 ) == 1 then
+			sPlant, sShoot, sUnplant = "fire4_start", "fire4_loop", "fire4_end"
+		else
+			sPlant, sShoot, sUnplant = "fire3_start", "fire3_loop", "fire3_end"
+		end
 	end
 
 	local bNow = math.random( 2 ) == 1

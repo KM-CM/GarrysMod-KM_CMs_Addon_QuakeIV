@@ -76,8 +76,8 @@ ENT.pActiveWeaponTemplates = {
 
 		BarrelDirection = function( self ) return self:GetAimVector() end,
 
-		SpreadX = function() return .05 end,
-		SpreadY = function() return .05 end,
+		SpreadX = function() return .006 end,
+		SpreadY = function() return .006 end,
 
 		Automatic = function() return true end,
 

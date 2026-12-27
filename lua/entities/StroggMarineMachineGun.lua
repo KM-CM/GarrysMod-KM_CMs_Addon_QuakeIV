@@ -39,6 +39,8 @@ function ENT:GetShootPos() return self:GetBonePosition( self:LookupBone "rElbo" 
 
 if CLIENT then return end
 
+ENT.bMachineGun = true
+
 ENT.bPlantToShoot = true
 
 ENT.m_flReadyTime = 0
@@ -66,12 +68,12 @@ ENT.pActiveWeaponTemplates = {
 
 		BarrelDirection = function( self ) return self:GetAimVector() end,
 
-		SpreadX = function() return .05 end,
-		SpreadY = function() return .05 end,
+		SpreadX = function() return .007 end,
+		SpreadY = function() return .007 end,
 
 		Automatic = function() return true end,
 
-		Delay = function() return 60 / 850 end,
+		Delay = function() return 60 / 900 end,
 
 		Sound = function() return "StroggMarineMachineGunFire" end,
 		Sound = function() return "StroggMarineMachineGunFireAuto" end,
