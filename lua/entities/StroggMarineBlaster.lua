@@ -88,6 +88,8 @@ ENT.pActiveWeaponTemplates = {
 
 		Projectile = function() return "StroggPlasmaBolt" end,
 
+		MuzzleFlash = function() return "StroggPlasmaMuzzleFlash" end,
+
 		LightColor = function() return l_pLightColor end
 	}
 }

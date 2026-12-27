@@ -45,6 +45,18 @@ ENT.pActiveBodyTemplates = {
 	}
 }
 
+ENT.m_flNextTaunt = 0
+
+// YEAAAKUUUCHUUUUU
+function ENT:AnnounceContact( MyTable )
+	if CurTime() > MyTable.m_flNextTaunt then
+		MyTable.PrioritySentence( self, { sSound = "StroggMarineTaunt" }, MyTable )
+		MyTable:ResetGenericTauntTimer()
+	end
+end
+
+function ENT:ResetGenericTauntTimer() self.m_flNextTaunt = CurTime() + math.random() * 12 end
+
 function ENT:PlantThread( pSchedule, MyTable )
 	local sPlant, sShoot, sUnplant
 
@@ -59,7 +71,10 @@ function ENT:PlantThread( pSchedule, MyTable )
 
 	local bNow = math.random( 2 ) == 1
 
-	if !pSchedule.bAimOnly && bNow && math.random( 2 ) == 1 then MyTable.PrioritySentence( self, { sSound = "StroggMarineTaunt" }, MyTable ) end
+	if !pSchedule.bAimOnly && bNow && math.random( 2 ) == 1 && CurTime() > MyTable.m_flNextTaunt then
+		MyTable.PrioritySentence( self, { sSound = "StroggMarineTaunt" }, MyTable )
+		MyTable:ResetGenericTauntTimer()
+	end
 
 	local pWeapon = MyTable.pActiveWeaponTemplates.Weapon
 
@@ -68,9 +83,12 @@ function ENT:PlantThread( pSchedule, MyTable )
 	MyTable.AnimationSystemHalt( self, MyTable )
 	MyTable.PlaySequenceAndWait( self, sPlant, math.Rand( .8, 1.2 ), true, function()
 		MyTable.AnimationSystemHalt( self, MyTable )
+		MyTable:ResetGenericTauntTimer()
 	end )
 
-	if !pSchedule.bAimOnly && !bNow && math.random( 2 ) == 1 then MyTable.PrioritySentence( self, { sSound = "StroggMarineTaunt" }, MyTable ) end
+	if !pSchedule.bAimOnly && !bNow && math.random( 2 ) == 1 && CurTime() > MyTable.m_flNextTaunt then
+		MyTable.PrioritySentence( self, { sSound = "StroggMarineTaunt" }, MyTable )
+	end
 
 	while !pSchedule.bDone do
 		pSchedule.bPlanted = true
