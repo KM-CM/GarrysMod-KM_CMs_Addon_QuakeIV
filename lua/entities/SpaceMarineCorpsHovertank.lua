@@ -170,7 +170,7 @@ if CLIENT then
 		if flTime >= pVehicle.SPEEDOMETER_flNextPoll then
 			pVehicle.SPEEDOMETER_flNextPoll = flTime + .065
 
-			local flTrueSpeed = pVehicle:GetVelocity():Length() * IPS_TO_KMH
+			local flTrueSpeed, flMeasured = pVehicle:GetVelocity():Length() * IPS_TO_KMH
 
 			if pVehicle:GetNW2Bool "btrGround" then
 				// Subtle sensor noise and slight positive calibration bias
