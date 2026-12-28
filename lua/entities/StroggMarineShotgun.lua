@@ -43,13 +43,13 @@ ENT.m_flReadyTime = 0
 
 ENT.pActiveWeaponTemplates = {
 	Weapon = {
-		SetFiringIsAllowed = function( self ) self.m_pFiringIsAllowed.StroggMarine = true end,
+		SetFiringIsAllowed = function( self, bFiringIsAllowed ) self.m_pFiringIsAllowed.StroggMarine = bFiringIsAllowed end,
 
 		Attachment = function() return "Weapon" end,
 
 		Deploy = function( self )
 			self:EmitSound "StroggMarineReadyShotgun"
-			self.m_flReadyTime = CurTime() + .35
+			self.m_flReadyTime = CurTime() + .2
 			self.m_bWeapon = true
 		end,
 
